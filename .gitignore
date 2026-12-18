@@ -2,3 +2,6 @@
 
 # Miljövariabler
 .env
+
+
+node_modules
