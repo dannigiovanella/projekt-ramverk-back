@@ -10,15 +10,48 @@ import Fastify from 'fastify';
 //Hämtar anslutningen till databasen (pool hanterar databasanslutningarna)
 import pool from './config/db.js';
 
-//Hämtar CORS-plugin till Fastify för att tillåta anrop från andra origins
+// Hämtar JWT till Fastify
+import jwt from '@fastify/jwt';
+
+//Hämtar CORS till Fastify för att tillåta anrop från andra origins
 import cors from '@fastify/cors';
 
+// Hämtar routes för autentisering
+import authRoutes from './routes/authRoutes.js';
+
+
+
+// FASTIFY
 // Skapar en instans av Fastify
 // logger: true ger information om serverns aktivitet och inkommande anrop i terminalen. aktiverar Fastifys inbyggda loggning
 const fastify = Fastify({
     logger: true
 });
 
+// REGISTERING
+
+// AUTENTISERING
+// Registrerar JWT
+// Hemlig nyckeln hämtas från .env med process.env
+// Nyckeln används för att verifiera token
+// Token har en giltighetstid på en timme
+await fastify.register(jwt, {
+    secret: process.env.JWT_SECRET,
+    sign: {
+        expiresIn: '1h'
+    }
+});
+
+
+// Registrerar CORS som gör det möjligt för frontend att kommunicera med back även med när de har olika origins
+fastify.register(cors, {
+    origin: 'http://localhost:5173'
+});
+
+// Registrerar routes för autentisering i Fastify. /api/auth läggs automatiskt framför
+fastify.register(authRoutes, {
+    prefix: '/api/auth'
+});
 
 
 // TESTAR ANSLUTNINGEN TILL DATABASEN
