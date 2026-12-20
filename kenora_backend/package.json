@@ -2,7 +2,7 @@
   "name": "projekt_dt193g_back",
   "version": "1.0.0",
   "description": "Backend API for KENORA inventory management system",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js"
