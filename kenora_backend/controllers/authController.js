@@ -150,3 +150,78 @@ export const getCurrentUser = async (request, reply) => {
         });
     }
 };
+
+
+
+// REGISTRERA ANVÄNDARE
+
+// Funktion som hanterar registrering av nya användare
+// Bara admin kan lägga till ny användare
+export const registerUser = async (request, reply) => {
+
+    try {
+
+        // Hämtar användaruppgifterna från request.body
+        const { first_name, last_name, email, password } = request.body;
+
+        // Kontrollerar att alla uppgifter har skickats med
+        // Om inte så skickas statuskod 400 med felmeddelande
+        if (!first_name || !last_name || !email || !password) {
+            return reply.code(400).send({
+                message: 'Alla uppgifter måste anges.'
+            });
+        }
+
+        // Tar bort eventuella mellanslag i början och slutet av e-postadressen med trim och omvandlar den till små bokstäver för en konsekvent lagring.
+        const normalizedEmail = email.trim().toLowerCase();
+
+        // Söker efter om e-postadressen redan används av en annan användare
+        // Placeholder används som parameter och värde specificeras efter för att undvika SQL-injection
+        const existingUser = await pool.query(
+            'SELECT id FROM users WHERE email = $1',
+            [normalizedEmail]
+        );
+
+        // Om en användare redan finns med email avbryts registreringen med statussskod 409 och felmeddelande
+        if (existingUser.rows.length > 0) {
+            return reply.code(409).send({
+                message: 'E-postadressen används redan.'
+            });
+        }
+
+        // Hashar lösenordet innan det sparas i databasen
+        // Salt rounds anger hur många beräkningsomgångar bcrypt använder
+        const saltRounds = 10;
+        const passwordHash = await bcrypt.hash(password, saltRounds);
+
+        // Skapar den nya användaren i databasen.
+        // Rollen sätts automatiskt till staff så att användaren
+        // inte själv kan välja att få administratörsbehörighet.
+        const result = await pool.query(
+            `INSERT INTO users (first_name, last_name, email, password_hash, role)
+             VALUES ($1, $2, $3, $4, $5)
+             RETURNING id, first_name, last_name, email, role`,
+            [first_name.trim(), last_name.trim(), normalizedEmail, passwordHash, 'staff']
+        );
+
+        // Hämtar den skapade användaren från resultatet
+        const newUser = result.rows[0];
+
+        // Skickar tillbaka bekräftelse och användaruppgifter med statuskod 201
+        // Lösenordet och lösenordshashen skickas inte tillbaka
+        return reply.code(201).send({
+            message: 'Användaren har registrerats.',
+            user: newUser
+        });
+
+    } catch (error) {
+
+        // Vid fel skriv detta ut i konsol
+        request.log.error(error);
+
+        // Skickar statuskod 500 och felmeddelande
+        return reply.code(500).send({
+            message: 'Ett fel inträffade vid registreringen.'
+        });
+    }
+};

@@ -2,7 +2,7 @@
 // Innehåller routes som hanterar autentisering
 
 // Importerar funktion som hanterar användarinloggning från controller (funktion skapas snart)
-import { loginUser, getCurrentUser } from '../controllers/authController.js';
+import { loginUser, getCurrentUser, registerUser } from '../controllers/authController.js';
 
 // Exporterar asynkron funktion som Fastify använder när autentiseringsroutes registreras i server
 async function authRoutes(fastify) {
@@ -12,13 +12,35 @@ async function authRoutes(fastify) {
     fastify.post('/login', loginUser);
 
 
+    // POST /api/auth/register
+    // Används av administratör för att registrera nya användare.
+    fastify.post('/register', {
+
+        // Fastify hooken onRequest körs direkt när API-anrop kommer in och kontrollerar JWT-token
+        // Kontroll av token med funktion från plugin innan routen fortsätter
+        onRequest: [fastify.verifyToken],
+
+        // preHandelr kontrollerar sedan att den inloggade användaren har rollen admin
+        // Bara admin kan lägga till ny användare
+        // Om användare inte är admin så skickas statuskod 403 och felmeddelande
+        preHandler: async (request, reply) => {
+            if (request.user.role !== 'admin') {
+                return reply.code(403).send({
+                    message: 'Du saknar behörighet att registrera användare.'
+                });
+            }
+        }
+
+    }, registerUser);
+
+
 
     // GET /api/auth/current-user
     // Används för att hämta information om den användare som är inloggad
     fastify.get('/current-user', {
 
         // Fastify hooken onRequest körs direkt när API-anrop kommer in och kontrollerar JWT-token
-        // KOntroll med funktion från plugin innan routen fortsätter
+        // KOntroll av token med funktion från plugin innan routen fortsätter
         onRequest: [fastify.verifyToken]
 
     }, getCurrentUser);
