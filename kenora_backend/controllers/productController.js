@@ -114,6 +114,7 @@ export const createProduct = async (request, reply) => {
 
         // Kontroll av uppgifter
         // Kontrollerar att alla uppgifter har skickats med
+        // För price kontrolleras specifikt om värdet är undefined eftersom 0 annars skulle tolkas som att priset saknas
         // Om inte så skickas statuskod 400 med felmeddelande
         if (!article_number || !name || price === undefined || !description || !category_id) {
             return reply.code(400).send({
@@ -151,8 +152,8 @@ export const createProduct = async (request, reply) => {
         // Placeholders används som parametrar och värden specificeras efter för att unvika SQL-injection
         const result = await pool.query(
             `INSERT INTO products (article_number, name, price, description, category_id)
-     VALUES ($1, $2, $3, $4, $5)
-     RETURNING *`,
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING *`,
             [article_number, name, price, description, category_id]
         );
 
@@ -172,8 +173,134 @@ export const createProduct = async (request, reply) => {
 
         // Stauskod 500 med felmeddelande skickas
         return reply.code(500).send({
-            message: 'Ett fel inträffade när produkten skulle skapas.'
+            message: 'Ett fel inträffade när produkten skulle skapas'
         });
     }
 };
 
+
+// UPPDATERAR EN PRODUKT
+// export för att kunna användas i route
+export const updateProduct = async (request, reply) => {
+
+    // Hämtar produktens id från url-parametern
+    const productId = request.params.id;
+
+    // Omvandlar id från url till nummer
+    const id = Number(productId);
+
+    // Number.isInteger(id) kontrollerar om värdet inte är ett heltal eller 0 
+    // Om det är det så skickas statuskod 400 med felmeddelande
+    if (!Number.isInteger(id) || id <= 0) {
+        return reply.code(400).send({
+            message: 'Ogiltigt produkt-id'
+        });
+    }
+
+
+    try {
+
+        // Söker efter produkt med det angivet id med SQL-fråga
+        // Placeholder som parameter och värdet specificeras efter frågan för att undvika SQL-injections
+        // Resultat sparas i existingProduct
+        const existingProduct = await pool.query(
+            'SELECT id FROM products WHERE id = $1',
+            [id]
+        );
+
+        // Kontrollerar om produkten saknas i databasen
+        // rows.length === 0 betyder att sökningen inte gav någon träff
+        // Om den saknas skickas statuskod 404 och felmeddelande
+        if (existingProduct.rows.length === 0) {
+            return reply.code(404).send({
+                message: 'Produkten kunde inte hittas.'
+            });
+        }
+
+
+        // Hämtar produktuppgifterna från requestens body
+        // Vid PUT skickas alla uppgifter som ska finnas på produkten med
+        const { article_number, name, price, description, category_id } = request.body;
+
+        // Kontrollerar att alla obligatoriska uppgifter har skickats med
+        // För price kontrolleras specifikt om värdet är undefined eftersom 0 annars skulle tolkas som att priset saknas
+        // Om inte så skickas statuskod 400 och felmeddelande
+        if (!article_number || !name || price === undefined || !description || !category_id) {
+            return reply.code(400).send({
+                message: 'Alla obligatoriska uppgifter måste anges.'
+            });
+        }
+
+
+        // Kontroll av pris
+        // Kontrollerar att priset är ett giltigt nummer och inte ett negativ nummer
+        if (isNaN(Number(price)) || Number(price) < 0) {
+            return reply.code(400).send({
+                message: 'Priset måste vara ett giltigt nummer som är 0 eller högre.'
+            });
+        }
+
+        // Kontroll av kategori
+
+        // Kontrollerar att category_id är ett positivt heltal
+        // Number.isInteger() säkerställer att värdet är ett heltal utan decimaler
+        if (!Number.isInteger(Number(category_id)) || Number(category_id) <= 0) {
+            return reply.code(400).send({
+                message: 'Ogiltigt kategori-id.'
+            });
+        }
+
+        // Söker efter kategorin i databasen med angivet id med SQL-fråga
+        // Placeholder används som parameter och värdet specificerat efter frågan för att undivka SQL-injection
+        const categoryResult = await pool.query(
+            'SELECT id FROM categories WHERE id = $1',
+            [category_id]
+        );
+
+        // Kontrollerar om kategorin saknas i databasen
+        // category.rows innehåller de rader som databasen hittade
+        // length === 0 betyder att ingen kategori hittades
+        // Om den saknas skickas statuskod 400 med felmeddelande
+        if (categoryResult.rows.length === 0) {
+            return reply.code(400).send({
+                message: 'Den angivna kategorin finns inte'
+            });
+        }
+
+
+
+
+        //UPPDATERAR
+        // Uppdaterar produktens uppgifter i databasen
+        // UPDATE ändrar befintliga värden och RETURNING  returnerar den uppdaterade produktraden
+        // Placeholders anvnds som parametrar och värdet som ändras specificeras efter frågan för att undvika SQL-injection
+        const result = await pool.query(
+            `UPDATE products
+        SET article_number = $1,
+         name = $2,
+         price = $3,
+         description = $4,
+         category_id = $5
+        WHERE id = $6
+        RETURNING *`,
+            [article_number, name, price, description, category_id, id]
+        );
+
+        // Hämtar den uppdaterade produkten från resultatet
+        const updatedProduct = result.rows[0];
+
+        // Vid uppdatering skickas statuskod 200, bekräftelsemeddelande och info om den uppdaterade produkten
+        return reply.code(200).send({
+            message: 'Produkten har uppdaterats.',
+            product: updatedProduct
+        });
+    } catch (error) {
+        // Vid fel skrivs detta ut i konsol
+        request.log.error(error);
+
+        // Skickar statuskod 500 och felmeddelnde
+        return reply.code(500).send({
+            message: 'Ett fel inträffade när produkten skulle uppdateras.'
+        });
+    }
+};
