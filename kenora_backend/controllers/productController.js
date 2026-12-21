@@ -96,3 +96,84 @@ export const getProductById = async (request, reply) => {
     }
 
 };
+
+// SKAPAR EN NY PRODUKT
+// export för att kunna användas i route
+export const createProduct = async (request, reply) => {
+
+    // Hämtar produktuppgifterna som skickats i anropets body
+    const {
+        article_number,
+        name,
+        price,
+        description,
+        category_id
+    } = request.body;
+
+    try {
+
+        // Kontroll av uppgifter
+        // Kontrollerar att alla uppgifter har skickats med
+        // Om inte så skickas statuskod 400 med felmeddelande
+        if (!article_number || !name || price === undefined || !description || !category_id) {
+            return reply.code(400).send({
+                message: 'Alla obligatoriska produktuppgifter måste anges.'
+            });
+        }
+
+        // Kontroll av pris
+        // Kontrollerar att priset är ett giltigt nummer och inte ett negativ nummer
+        if (isNaN(Number(price)) || Number(price) < 0) {
+            return reply.code(400).send({
+                message: 'Priset måste vara ett giltigt nummer som är 0 eller högre.'
+            });
+        }
+
+        // Kontroll av kategori
+        // Kontrollerar att kategorin finns i databasen med SQL-fråga
+        // Hittar kategori via dess id
+        // Placeholder används som parameter och värde specificeras efter för att undvika injection
+        const categoryResult = await pool.query(
+            'SELECT id FROM categories WHERE id = $1',
+            [category_id]
+        );
+
+        // Om kategorin inte finns skickas statukod 400 och felmeddelande
+        // rows.length === 0 betyder att sökningen inte gav någon träff
+        if (categoryResult.rows.length === 0) {
+            return reply.code(400).send({
+                message: 'Den angivna kategorin finns inte.'
+            });
+        }
+
+        // Lägger till produkt
+        // Sparar den  produkten i databasen med SQL-INSERT
+        // Placeholders används som parametrar och värden specificeras efter för att unvika SQL-injection
+        const result = await pool.query(
+            `INSERT INTO products (article_number, name, price, description, category_id)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING *`,
+            [article_number, name, price, description, category_id]
+        );
+
+        // Hämtar ny produkt från resultatet
+        const newProduct = result.rows[0];
+
+        // Skickar tillbaka den skpaad produkt med statuskod 201, bekräftelse och information
+        return reply.code(201).send({
+            message: 'Produkten har skapats.',
+            product: newProduct
+        });
+
+    } catch (error) {
+
+        // Vid fel skrivs dett aut i konsol
+        request.log.error(error);
+
+        // Stauskod 500 med felmeddelande skickas
+        return reply.code(500).send({
+            message: 'Ett fel inträffade när produkten skulle skapas.'
+        });
+    }
+};
+

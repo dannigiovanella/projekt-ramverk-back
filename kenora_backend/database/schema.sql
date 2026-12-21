@@ -98,7 +98,6 @@ CREATE TABLE products (
 );
 
 
-
 -- TABELL -  stock_movements
 
 -- Skapar tabellen stock_movements som sparar historiken över alla lagerändringar
@@ -141,3 +140,12 @@ CREATE TABLE stock_movements (
     FOREIGN KEY (user_id) REFERENCES users(id)
 
 );
+
+
+
+-- LÄGGA TILL KATEGORIER
+INSERT INTO categories (name, description)
+VALUES
+    ('Ansikte', 'Hudvårdsprodukter för ansiktet.'),
+    ('Kropp', 'Hudvårdsprodukter för kroppen.'),
+    ('Händer', 'Hudvårdsprodukter för händerna.');
