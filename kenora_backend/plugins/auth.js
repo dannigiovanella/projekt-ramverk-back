@@ -1,19 +1,19 @@
 // PLUGIN – AUTENTISERING
 // Innehåller funktioner för att kontrollera användarens JWT-token innan användaren får tillgång till skyddade API-routes
 
-// Importerar fastify-plugin för att göra funktionen tillgänglig även utanför pluginets avgränsning
+// Importerar fastify-plugin som Kommer från paketet @fastify/jwt
 import fastifyPlugin from 'fastify-plugin';
 
 // Skapar funktion som kontrollerar användarens token
 async function authPlugin(fastify) {
 
-    // Registrerar egen funktion, authenticate som en funktion på fastify-instansen
+    // Registrerar egen funktion, verifyToken som en funktion på fastify-instansen
      // decorate() är en inbyggd funktion i Fastify som används för att lägga till egna egenskaper eller funktioner på instansen
-    fastify.decorate('authenticate', async (request, reply) => {
+    fastify.decorate('verifyToken', async (request, reply) => {
 
         try {
             // Kontrollerar att JWT-tokenen är giltig
-            // jwtVerify() kommer från paketet fastify/jwt, som registrerats i servern som kontrollerar bland annat tokenens signatur och giltighetstid
+            // jwtVerify() kommer från paketet @fastify/jwt, som registrerats i servern som kontrollerar bland annat tokenens signatur och giltighetstid
             await request.jwtVerify();
 
         } catch (error) {

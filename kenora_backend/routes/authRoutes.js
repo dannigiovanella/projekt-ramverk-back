@@ -13,13 +13,13 @@ async function authRoutes(fastify) {
 
 
 
-    // GET /api/auth/me
+    // GET /api/auth/current-user
     // Används för att hämta information om den användare som är inloggad
     fastify.get('/current-user', {
 
-        // Fastifys preHandler körs innan route-funktionen (getCurrentUser).
-        // Här används authenticate-funktion från auth.js för att kontrollera att användaren har en giltig JWT-token
-        preHandler: fastify.authenticate
+        // Fastify hooken onRequest körs direkt när API-anrop kommer in och kontrollerar JWT-token
+        // KOntroll med funktion från plugin innan routen fortsätter
+        onRequest: [fastify.verifyToken]
 
     }, getCurrentUser);
 

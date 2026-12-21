@@ -19,8 +19,11 @@ import cors from '@fastify/cors';
 // Hämtar routes för autentisering. Gör authenticate-funktionen tillgänglig API-routes
 import authRoutes from './routes/authRoutes.js';
 
-// Hämtar autentiseringspluginet. Gör 
+// Hämtar autentiseringspluginet
 import authPlugin from './plugins/auth.js';
+
+// Hämtar route som hämtar alla produkter
+import productRoutes from './routes/productRoutes.js';
 
 
 
@@ -31,7 +34,7 @@ const fastify = Fastify({
     logger: true
 });
 
-// REGISTERING
+// REGISTERING - ROUTES OCH PLUGINS
 
 // AUTENTISERING
 // Registrerar JWT
@@ -46,7 +49,7 @@ await fastify.register(jwt, {
 });
 
 // Registrerar autentiseringspluginet
-// Gör authenticate-funktionen tillgänglig för APIroutes.
+// Gör verifyToken-funktionen tillgänglig för APIroutes. (verifiering av token för skyddade routes)
 fastify.register(authPlugin);
 
 
@@ -60,6 +63,10 @@ fastify.register(authRoutes, {
     prefix: '/api/auth'
 });
 
+// Registrerar routes för hämtninga av alla produkter i Fastify. /api/products läggs automatiskt framför
+fastify.register(productRoutes, {
+    prefix: '/api/products'
+});
 
 // TESTAR ANSLUTNINGEN TILL DATABASEN
 
