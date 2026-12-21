@@ -3,7 +3,7 @@
 
 // Importerar funktion för att hämta alla produkter
 // Funktion för att hämta en produkt
-import { getAllProducts, getProductById, createProduct, updateProduct } from '../controllers/productController.js';
+import { getAllProducts, getProductById, createProduct, updateProduct, deleteProduct } from '../controllers/productController.js';
 
 // Funktion som tar emot Fastify-instansen från server.js när route registreras
 // Detta gör att Fastifys metoder som get(), post() och put(), kan användas
@@ -42,6 +42,14 @@ async function productRoutes(fastify) {
     fastify.put('/:id', {
         onRequest: [fastify.verifyToken]
     }, updateProduct);
+
+
+    // DELETE /api/products/id
+    // inaktiverar en produkt utifrån dess id
+    // Använder funktion för att verifiera token när anrop kommer in
+    fastify.delete('/:id', {
+        onRequest: [fastify.verifyToken]
+    }, deleteProduct);
 
 }
 

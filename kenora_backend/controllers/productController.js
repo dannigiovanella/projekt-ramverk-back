@@ -304,3 +304,85 @@ export const updateProduct = async (request, reply) => {
         });
     }
 };
+
+
+// TAR BORT EN PRODUKT
+// export för att kunna användas i route
+export const deleteProduct = async (request, reply) => {
+
+    // Hämtar produktens id från url-parametern
+    const productId = request.params.id;
+
+    // Omvandlar id från url till nummer
+    const id = Number(productId);
+
+    // Number.isInteger(id) kontrollerar om värdet inte är ett heltal eller 0 
+    // Om det är det så skickas statuskod 400 med felmeddelande
+    if (!Number.isInteger(id) || id <= 0) {
+        return reply.code(400).send({
+            message: 'Ogiltigt produkt-id'
+        });
+    }
+
+
+    try {
+
+        // Söker efter produkt med det angivet id med SQL-fråga
+        // Hämtar även produktens aktiva status (is_active) för att kunna kontrollera om den redan är inaktiv
+        // Placeholder som parameter och värdet specificeras efter frågan för att undvika SQL-injections
+        // Resultat sparas i existingProduct
+        const existingProduct = await pool.query(
+            'SELECT id, is_active FROM products WHERE id = $1',
+            [id]
+        );
+
+        // Kontrollerar om produkten saknas i databasen
+        // rows.length === 0 betyder att sökningen inte gav någon träff
+        // Om den saknas skickas statuskod 404 och felmeddelande
+        if (existingProduct.rows.length === 0) {
+            return reply.code(404).send({
+                message: 'Produkten kunde inte hittas.'
+            });
+        }
+
+        // Hämtar den befintliga produkten från sökresultatet.
+        const product = existingProduct.rows[0];
+
+        // Kontrollerar om produkten inte är aktiv (Kommer va boolean-värde)
+        // Om den är inaktiv skickas statuskod 400 med meddelande
+        if (!product.is_active) {
+            return reply.code(400).send({
+                message: 'Produkten är redan inaktiv.'
+            });
+        }
+
+        // TAR BORT (inaktivera)
+        // Använder SQL kommandot UPDATE för att ändra produktens status till inaktiv
+        // PLaceholder används som parameter och värde specificeras efter fr att undivka SQL-injection
+        // Produkten finns kvar men markeras som borttagen genom att is_active blir false
+        await pool.query(
+            'UPDATE products SET is_active = false WHERE id = $1',
+            [id]
+        );
+
+        // Skickar en bekräftelse när produkt har markerats som inaktiv
+        return reply.code(200).send({
+            message: 'Produkten har tagits bort.'
+        });
+
+    } catch (error) {
+        // Vid fel skriv detta ut i konsol
+        request.log.error(error);
+
+        // Skickar statuskod 500 och felmeddelande
+        return reply.code(500).send({
+            message: 'Ett fel inträffade när produkten skulle tas bort.'
+        });
+    }
+
+}
+
+
+
+
+
