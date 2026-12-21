@@ -16,8 +16,11 @@ import jwt from '@fastify/jwt';
 //Hämtar CORS till Fastify för att tillåta anrop från andra origins
 import cors from '@fastify/cors';
 
-// Hämtar routes för autentisering
+// Hämtar routes för autentisering. Gör authenticate-funktionen tillgänglig API-routes
 import authRoutes from './routes/authRoutes.js';
+
+// Hämtar autentiseringspluginet. Gör 
+import authPlugin from './plugins/auth.js';
 
 
 
@@ -41,6 +44,10 @@ await fastify.register(jwt, {
         expiresIn: '1h'
     }
 });
+
+// Registrerar autentiseringspluginet
+// Gör authenticate-funktionen tillgänglig för APIroutes.
+fastify.register(authPlugin);
 
 
 // Registrerar CORS som gör det möjligt för frontend att kommunicera med back även med när de har olika origins

@@ -9,6 +9,8 @@ import bcrypt from 'bcryptjs';
 import pool from '../config/db.js';
 
 
+// LOGGA IN
+
 // Skapar funktion som hanterar användarinloggning. Export för att göra den tillgänglig 
 // request innehåller info som front skickar till API
 // request.body innehåller datan i POST-anropet
@@ -97,4 +99,54 @@ export const loginUser = async (request, reply) => {
         });
     }
 
+};
+
+
+
+
+
+// HÄMTAR INLOGGAD ANVÄNDARE
+
+// Funktion som hämtar information om den användare som är inloggad
+// Används tillsammans med authenticate-funktionen som kontrollerar JWT-tokenen
+export const getCurrentUser = async (request, reply) => {
+
+    try {
+        // Hämtar användarens id från request.user.
+        // request.user skapas automatiskt när request.jwtVerify() har verifierat token
+        const userId = request.user.id;
+
+        // Hämtar användarens uppgifter från databasen med  id
+        // Placeholders i parameter för SQL-fråga används för att undvika SQL-injections
+        const result = await pool.query(
+            'SELECT id, first_name, last_name, email, role FROM users WHERE id = $1',
+            [userId]
+        );
+
+        // Hämtar den första användaren från resultatet. Spar i user
+        const user = result.rows[0];
+
+        // Kontrollerar att användaren finns i databasen
+        // Om inte skickas statuskod 404 med felmeddelande
+        if (!user) {
+            return reply.code(404).send({
+                message: 'Användaren kunde inte hittas.'
+            });
+        }
+
+        // Skickar tillbaka användarens uppgifter med statuskod 200
+        // Lösenord och lösenordshash inkluderas inte i det svaret
+        return reply.code(200).send({
+            user: user
+        });
+
+    } catch (error) {
+        // Vid fel skickas felmeddelande
+        request.log.error(error);
+
+        // Skickar statuskod 500 med felmeddelande
+        return reply.code(500).send({
+            message: 'Ett fel inträffade när användaruppgifterna skulle hämtas.'
+        });
+    }
 };
