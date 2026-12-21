@@ -2,7 +2,8 @@
 // Innehåller API-routes som hanterar produkter
 
 // Importerar funktion för att hämta alla produkter
-import { getAllProducts } from '../controllers/productController.js';
+// Funktion för att hämta en produkt
+import { getAllProducts, getProductById } from '../controllers/productController.js';
 
 // Funktion som tar emot Fastify-instansen från server.js när route registreras
 // Detta gör att Fastifys metoder som get(), post() och put(), kan användas
@@ -15,6 +16,16 @@ async function productRoutes(fastify) {
     fastify.get('/', {
         onRequest: [fastify.verifyToken]
     }, getAllProducts);
+
+
+
+    // GET /api/products/id
+    // Skyddad route
+    // Hämtar produkt via dess id
+    // Använder funktion för att verifiera token när anrop kommer in
+    fastify.get('/:id', {
+        onRequest: [fastify.verifyToken]
+    }, getProductById);
 
 }
 
