@@ -365,7 +365,7 @@ export const deleteProduct = async (request, reply) => {
             [id]
         );
 
-        // Skickar en bekräftelse när produkt har markerats som inaktiv
+        // Skickar statuskod 200 en bekräftelse när produkt har markerats som inaktiv
         return reply.code(200).send({
             message: 'Produkten har tagits bort.'
         });

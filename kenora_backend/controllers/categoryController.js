@@ -279,3 +279,78 @@ export const updateCategory = async (request, reply) => {
         });
     }
 };
+
+
+
+// TA BORT EN KATEGORI
+
+// Funktion som uppdaterar en befintlig kategori i databasen
+// export för att kunna användas i route
+export const deleteCategory = async (request, reply) => {
+
+    // Hämtar produktens id från url-parametern
+    const categoryId = request.params.id;
+
+    // Omvandlar id från url till nummer
+    const id = Number(categoryId);
+
+    // Number.isInteger(id) kontrollerar om värdet inte är ett heltal eller 0 
+    // Om det är det så skickas statuskod 400 med felmeddelande
+    if (!Number.isInteger(id) || id <= 0) {
+        return reply.code(400).send({
+            message: 'Ogiltigt kategori-ID'
+        });
+    }
+
+    try {
+
+        // Söker efter katagori med det angivet id med SQL-fråga
+        // Placeholder som parameter och värdet specificeras efter frågan för att undvika SQL-injections
+        // Resultat sparas i existingCategory
+        const existingCategory = await pool.query(
+            'SELECT id FROM categories WHERE id = $1',
+            [id]
+        );
+
+        // Kontrollerar om produkten saknas i databasen
+        // rows.length === 0 betyder att sökningen inte gav någon träff
+        // Om den saknas skickas statuskod 404 och felmeddelande
+        if (existingCategory.rows.length === 0) {
+            return reply.code(404).send({
+                message: 'Kategorin kunde inte hittas'
+            });
+        }
+
+        // Tar bort kategorin från databasen med SQL-kommandot DELETE
+        // PLaceholder används som parameter och värde specificeras efter fr att undivka SQL-injection
+        await pool.query(
+            'DELETE FROM categories WHERE id = $1',
+            [id]
+        );
+
+        // Skickar statuskod 200 en bekräftelse när kategori tagits bort
+        return reply.code(200).send({
+            message: 'Kategorin har tagits bort.'
+        });
+
+    } catch (error) {
+
+        // Kontrollerar om borttagningen stoppades av en Foreign Key.
+        // PostgreSQL använder felkoden 23503 när en post fortfarande används av en annan tabell
+        // Finns produkter i kategorin stoppas borttagning med statuskod 409 och felmeddelande
+        if (error.code === '23503') {
+            return reply.code(409).send({
+                message: 'Kategorin kan inte tas bort eftersom den används av en eller flera produkter.'
+            });
+        }
+
+
+        // Vid fel skriv detta ut i konsol
+        request.log.error(error);
+
+        // Skickar statuskod 500 och felmeddelande
+        return reply.code(500).send({
+            message: 'Ett fel inträffade när kategorin skulle tas bort.'
+        });
+    }
+};
