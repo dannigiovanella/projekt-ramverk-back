@@ -20,7 +20,7 @@ async function productRoutes(fastify) {
 
 
 
-    // GET /api/products/id
+    // GET /api/products/:id
     // Skyddad route
     // Hämtar produkt via dess id
     // Använder funktion för att verifiera token när anrop kommer in
@@ -39,7 +39,7 @@ async function productRoutes(fastify) {
     }, createProduct);
 
 
-    // PUT /api/products/id
+    // PUT /api/products/:id
     // Uppdaterar en befintlig produkt utifrån dess id
     // Använder funktion för att verifiera token när anrop kommer in
     // Använder funktion från controller för att uppdatera
@@ -48,7 +48,7 @@ async function productRoutes(fastify) {
     }, updateProduct);
 
 
-    // DELETE /api/products/id
+    // DELETE /api/products/:id
     // inaktiverar en produkt utifrån dess id
     // Använder funktion för att verifiera token när anrop kommer in
     // Använder funktion från controller för att ta bort

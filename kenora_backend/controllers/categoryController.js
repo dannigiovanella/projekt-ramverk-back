@@ -157,7 +157,7 @@ export const createCategory = async (request, reply) => {
         // Hämtar den nya kategorin från resultatet
         const category = result.rows[0];
 
-         // Skickar tillbaka den skapade produkten med statuskod 201, bekräftelse och information
+        // Skickar tillbaka den skapade produkten med statuskod 201, bekräftelse och information
         return reply.code(201).send({
             message: 'Kategorin har skapats.',
             category: category
@@ -171,6 +171,111 @@ export const createCategory = async (request, reply) => {
         // Stauskod 500 med felmeddelande skickas
         return reply.code(500).send({
             message: 'Ett fel inträffade när kategorin skulle skapas.'
+        });
+    }
+};
+
+
+
+// UPPDATERA EN KATEGORI
+
+// Funktion som uppdaterar en befintlig kategori i databasen
+// export för att kunna användas i route
+export const updateCategory = async (request, reply) => {
+
+    // Hämtar kategorins id från url-parametern
+    const categoryId = request.params.id;
+
+    // Omvandlar id från url till nummer
+    const id = Number(categoryId);
+
+    // Number.isInteger(id) kontrollerar om värdet inte är ett heltal eller 0 
+    // Om det är det så skickas statuskod 400 med felmeddelande
+    if (!Number.isInteger(id) || id <= 0) {
+        return reply.code(400).send({
+            message: 'Ogiltigt kategori-ID'
+        });
+    }
+
+    // Hämtar kategorins namn och beskrivning från requestens body
+    const { name, description } = request.body;
+
+    // Kontrollerar om inte ett kategorinamn har angetts
+    //trim används för att ta bort mellanslag
+    // Har det inte angetts skickas statuskod 400 och felmeddelande
+    if (!name || !name.trim()) {
+        return reply.code(400).send({
+            message: 'Kategorin måste ha ett namn'
+        });
+    }
+
+    // Sparar namnet i categoryName
+    // Trim bort eventuella mellanslag i början och slutet av namnet
+    const categoryName = name.trim();
+
+    try {
+
+        // Kontrollerar att kategorin som ska uppdateras finns via dess id
+        // Hämtar värde med SQL-fråga
+        // Placeholder används som parameter och värde specificeras efter för att undivka SQL-injection
+        const existingCategory = await pool.query(
+            'SELECT id FROM categories WHERE id = $1',
+            [id]
+        );
+
+        // KOntrollerar om kategori finns
+        // Finns den innte skickas statuskod 404 och felmeddelande
+        if (existingCategory.rows.length === 0) {
+            return reply.code(404).send({
+                message: 'Kategorin kunde inte hittas.'
+            });
+        }
+
+        // Kontrollerar att det nya namnet inte redan används av en annan kategori
+        // LOWER() gör jämförelse skiftlägesokänslig
+        // Placeholder används som parameter och värde specificeras efter för att undivka SQL-injection
+        const duplicateCategory = await pool.query(
+            'SELECT id FROM categories WHERE LOWER(name) = LOWER($1) AND id != $2',
+            [categoryName, id]
+        );
+
+        // Förhindrar att samma kategori läggs till flera gånger
+        // Statuskod 409 skickas med felmeddelande om kategori redan finns
+        if (duplicateCategory.rows.length > 0) {
+            return reply.code(409).send({
+                message: 'En annan kategori har redan det namnet.'
+            });
+        }
+
+        // Uppdaterar kategorins namn och beskrivning i databasen med SQL-fråga
+        // UPDATE ändrar befintliga värden och RETURNING  returnerar den uppdaterade produktraden
+        // Placeholder används som parametrar och värde specificeras efter för att undivka SQL-injection
+        // Om beskrivningen saknas (null eller undefined) sparas null i databasen. Beskrivning är valfri
+        const result = await pool.query(
+            `UPDATE categories
+             SET name = $1, description = $2
+             WHERE id = $3
+             RETURNING *`,
+            [categoryName, description ?? null, id]
+        );
+
+        // Hämtar den uppdaterade kategorin från resultatet
+        const category = result.rows[0];
+
+        // Vid uppdatering skickas statuskod 200, bekräftelsemeddelande och info om den uppdaterade kategorin
+        return reply.code(200).send({
+            message: 'Kategorin har uppdaterats.',
+            category: category
+        });
+
+    } catch (error) {
+
+        // Vid fel skrivs detta ut i konsol
+        request.log.error(error);
+
+        // Skickar statuskod 500 och felmeddelnde
+        return reply.code(500).send({
+            message: 'Ett fel inträffade när kategorin skulle uppdateras.'
         });
     }
 };
