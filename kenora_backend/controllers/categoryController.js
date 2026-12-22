@@ -103,3 +103,74 @@ export const getCategoryById = async (request, reply) => {
         });
     }
 };
+
+
+
+
+// SKAPA EN NY KATEGORI
+
+// Funktion som skapar en ny kategori i databasen
+// export för att kunna användas i route
+export const createCategory = async (request, reply) => {
+
+    // Hämtar kategorins namn från requestens body
+    const { name } = request.body;
+
+    // Kontrollerar om inte ett kategorinamn har angetts
+    //trim används för att ta bort mellanslag
+    // Har det inte angetts skickas statuskod 400 och felmeddelande
+    if (!name || !name.trim()) {
+        return reply.code(400).send({
+            message: 'Kategorin måste ha ett namn.'
+        });
+    }
+
+    // Sparar namnet i categoryName
+    // Trim bort eventuella mellanslag i början och slutet av namnet
+    const categoryName = name.trim();
+
+    try {
+
+        // Kontrollerar om kategorin redan finns i databasen med SQL-fråga
+        // LOWER() gör jämförelse skiftlägesokänslig
+        // Placeholder används som parameter och värde specificeras efter för att undivka SQL-injection
+        const existingCategory = await pool.query(
+            'SELECT id FROM categories WHERE LOWER(name) = LOWER($1)',
+            [categoryName]
+        );
+
+        // Förhindrar att samma kategori läggs till flera gånger
+        // Statuskod 409 skickas med felmeddelande om kategori redan finns
+        if (existingCategory.rows.length > 0) {
+            return reply.code(409).send({
+                message: 'Kategorin finns redan.'
+            });
+        }
+
+        // Lägger till den nya kategorin i databasen
+        // Placeholder används som parameter och värde specificeras efter för att undivka SQL-injection
+        const result = await pool.query(
+            'INSERT INTO categories (name) VALUES ($1) RETURNING *',
+            [categoryName]
+        );
+
+        // Hämtar den nya kategorin från resultatet
+        const category = result.rows[0];
+
+         // Skickar tillbaka den skapade produkten med statuskod 201, bekräftelse och information
+        return reply.code(201).send({
+            message: 'Kategorin har skapats.',
+            category: category
+        });
+
+    } catch (error) {
+
+        // Vid fel skrivs dett aut i konsol
+        request.log.error(error);
+
+        // Stauskod 500 med felmeddelande skickas
+        return reply.code(500).send({
+            message: 'Ett fel inträffade när kategorin skulle skapas.'
+        });
+    }
+};
