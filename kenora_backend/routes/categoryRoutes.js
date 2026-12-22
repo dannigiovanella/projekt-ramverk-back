@@ -2,8 +2,8 @@
 // ROUTES – KATEGORIER
 // Innehåller routes som hanterar kategorier
 
-// Importerar controller funktionen som hämtar alla kategorier.
-import { getAllCategories } from '../controllers/categoryController.js';
+// Importerar controller funktioner för kategorihantering
+import { getAllCategories, getCategoryById } from '../controllers/categoryController.js';
 
 // Funktion som tar emot Fastify-instansen från server.js när route registreras
 // Detta gör att Fastifys metoder som get(), post() och put(), kan användas
@@ -17,7 +17,19 @@ async function categoryRoutes(fastify) {
         onRequest: [fastify.verifyToken]
     }, getAllCategories);
 
+
+
+
+// GET /api/categories/:id
+// Hämtar en specifik kategori utifrån dess id
+// Använder funktion för att verifiera token när anrop kommer in
+// Använder funktion från controller för att hämta alla produkter
+fastify.get('/:id', {
+    onRequest: [fastify.verifyToken]
+}, getCategoryById);
+
 }
 
 // Gör route funktionener tillgängliga för server
 export default categoryRoutes;
+
