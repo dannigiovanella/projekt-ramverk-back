@@ -2,7 +2,7 @@
 // Innehåller API-routes som hanterar produkter
 
 // Importerar funktion för att hämta alla produkter
-// Funktion för att hämta en produkt
+// Funktion för att hämta en produkt, lägga till, uppdatera och ta bort
 import { getAllProducts, getProductById, createProduct, updateProduct, deleteProduct } from '../controllers/productController.js';
 
 // Funktion som tar emot Fastify-instansen från server.js när route registreras
@@ -13,6 +13,7 @@ async function productRoutes(fastify) {
     // Skyddad route
     // Hämtar alla produkter från databasen
     // Använder funktion för att verifiera token när anrop kommer in
+    // Använder funktion från controller för att hämta alla produkter
     fastify.get('/', {
         onRequest: [fastify.verifyToken]
     }, getAllProducts);
@@ -23,6 +24,7 @@ async function productRoutes(fastify) {
     // Skyddad route
     // Hämtar produkt via dess id
     // Använder funktion för att verifiera token när anrop kommer in
+    // Använder funktion från controller för att hämta en produkt
     fastify.get('/:id', {
         onRequest: [fastify.verifyToken]
     }, getProductById);
@@ -31,6 +33,7 @@ async function productRoutes(fastify) {
     // POST /api/products
     // Skapar en ny produkt i databasen
     // Använder funktion för att verifiera token när anrop kommer in
+    // Använder funktion från controller för att lägga till
     fastify.post('/', {
         onRequest: [fastify.verifyToken]
     }, createProduct);
@@ -39,6 +42,7 @@ async function productRoutes(fastify) {
     // PUT /api/products/id
     // Uppdaterar en befintlig produkt utifrån dess id
     // Använder funktion för att verifiera token när anrop kommer in
+    // Använder funktion från controller för att uppdatera
     fastify.put('/:id', {
         onRequest: [fastify.verifyToken]
     }, updateProduct);
@@ -47,10 +51,11 @@ async function productRoutes(fastify) {
     // DELETE /api/products/id
     // inaktiverar en produkt utifrån dess id
     // Använder funktion för att verifiera token när anrop kommer in
+    // Använder funktion från controller för att ta bort
     fastify.delete('/:id', {
         onRequest: [fastify.verifyToken]
     }, deleteProduct);
 
 }
-
+// Gör route funktionener tillgängliga för server
 export default productRoutes;

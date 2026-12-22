@@ -22,8 +22,11 @@ import authRoutes from './routes/authRoutes.js';
 // Hämtar autentiseringspluginet
 import authPlugin from './plugins/auth.js';
 
-// Hämtar route som hämtar alla produkter
+// Hämtar routes för produkthantering
 import productRoutes from './routes/productRoutes.js';
+
+// Hämtar routes för kategorihantering
+import categoryRoutes from './routes/categoryRoutes.js';
 
 
 
@@ -63,10 +66,13 @@ fastify.register(authRoutes, {
     prefix: '/api/auth'
 });
 
-// Registrerar routes för hämtninga av alla produkter i Fastify. /api/products läggs automatiskt framför
+// Registrerar routes för produkthantering i Fastify. /api/products läggs automatiskt framför
 fastify.register(productRoutes, {
     prefix: '/api/products'
 });
+
+// Registrerar routes för kategorihantering i Fastify. /api/products läggs automatiskt framför
+fastify.register(categoryRoutes, { prefix: '/api/categories' });
 
 // TESTAR ANSLUTNINGEN TILL DATABASEN
 

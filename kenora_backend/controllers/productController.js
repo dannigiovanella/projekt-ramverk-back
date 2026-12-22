@@ -17,7 +17,7 @@ export const getAllProducts = async (request, reply) => {
             'SELECT * FROM products'
         );
 
-        // Skickar tillbaka produkterna i json format
+        // Skickar tillbaka produkterna med statuskod 200 och i json format 
         return reply.code(200).send({
             products: result.rows
         });

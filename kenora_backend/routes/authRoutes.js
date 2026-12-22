@@ -9,6 +9,7 @@ async function authRoutes(fastify) {
 
     // POST /api/auth/login
     // Används då användaren skickar in uppgifter (namn och mejl)
+    // Använder funktion från controller för att logga in
     fastify.post('/login', loginUser);
 
 
@@ -23,6 +24,7 @@ async function authRoutes(fastify) {
         // preHandelr kontrollerar sedan att den inloggade användaren har rollen admin
         // Bara admin kan lägga till ny användare
         // Om användare inte är admin så skickas statuskod 403 och felmeddelande
+        // Använder funktion från controller för att registrera
         preHandler: async (request, reply) => {
             if (request.user.role !== 'admin') {
                 return reply.code(403).send({
@@ -30,13 +32,13 @@ async function authRoutes(fastify) {
                 });
             }
         }
-
     }, registerUser);
 
 
 
     // GET /api/auth/current-user
     // Används för att hämta information om den användare som är inloggad
+    // Använder funktion från controller för att hämta användare
     fastify.get('/current-user', {
 
         // Fastify hooken onRequest körs direkt när API-anrop kommer in och kontrollerar JWT-token
@@ -47,5 +49,5 @@ async function authRoutes(fastify) {
 
 }
 
-// Gör route funktionen tillgänglig för server
+// Gör routes funktionen tillgänglig för server
 export default authRoutes;
