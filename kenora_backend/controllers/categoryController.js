@@ -344,13 +344,12 @@ export const deleteCategory = async (request, reply) => {
             });
         }
 
-
         // Vid fel skriv detta ut i konsol
         request.log.error(error);
 
         // Skickar statuskod 500 och felmeddelande
         return reply.code(500).send({
-            message: 'Ett fel inträffade när kategorin skulle tas bort.'
+            message: 'Ett fel inträffade när kategorin skulle tas bort'
         });
     }
 };

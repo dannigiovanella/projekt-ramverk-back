@@ -14,7 +14,7 @@ import pool from '../config/db.js';
 // Funktion som registrerar en inleverans eller ett uttag av produkter
 // Funktionen uppdaterar produktens lagersaldo
 // Sparar information om lagerändringen i tabellen stock_movements
-//// export för att kunna användas i route
+// export för att kunna användas i route
 export const createStockMovement = async (request, reply) => {
 
     // Hämtar uppgifterna som skickats med i requestens body
@@ -223,5 +223,43 @@ export const createStockMovement = async (request, reply) => {
         // Lämnar tillbaka anslutningen till anslutningspoolen
         dbClient.release();
 
+    }
+};
+
+
+
+
+// HÄMTA AKTUELLA LAGERSALDON
+
+// Funktion som hämtar aktuella lagersaldon för alla aktiva produkter
+// export för att kunna användas i route
+export const getInventory = async (request, reply) => {
+
+    try {
+
+        // Hämtar produktinformation och aktuellt lagersaldo från products-tabellen
+        // WHERE is_active = TRUE gör att bara dom aktiva produkterna visas
+        // ORDER BY name sorterar produkterna alfabetiskt efter namn
+        const result = await pool.query(
+            `SELECT id, article_number, name, category_id, stock_quantity
+             FROM products
+             WHERE is_active = TRUE
+             ORDER BY name ASC`
+        );
+
+        // Skickar statuskod 200 med info om produkterna och lagersaldon 
+        return reply.code(200).send({
+            inventory: result.rows
+        });
+
+    } catch (error) {
+
+        // Vid fel skriv detta ut i konsol
+        request.log.error(error);
+
+        // Skickar statuskod 500 och felmeddelande
+        return reply.code(500).send({
+            message: 'Ett fel inträffade när lagersaldona skulle hämtas'
+        });
     }
 };
