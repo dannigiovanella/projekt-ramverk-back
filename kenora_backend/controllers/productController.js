@@ -28,7 +28,7 @@ export const getAllProducts = async (request, reply) => {
 
         // Skickar statuskod 500 med felmeddelande
         return reply.code(500).send({
-            message: 'Ett fel inträffade när produkterna skulle hämtas.'
+            message: 'Ett fel inträffade när produkterna skulle hämtas'
         });
     }
 };
@@ -53,7 +53,7 @@ export const getProductById = async (request, reply) => {
 
         // Vid fel skickas statuskod 400 med ett felmeddelande
         return reply.code(400).send({
-            message: 'Ogiltigt produkt-ID.'
+            message: 'Ogiltigt produkt-id'
         });
     }
 
@@ -75,7 +75,7 @@ export const getProductById = async (request, reply) => {
         // Om inte produkt hittats skicaks stauskod 404 med felmeddelande
         if (!product) {
             return reply.code(404).send({
-                message: 'Produkten kunde inte hittas.'
+                message: 'Produkten kunde inte hittas'
             });
         }
 
@@ -91,7 +91,7 @@ export const getProductById = async (request, reply) => {
 
         // Stauskod 500 skickas med felmeddelande
         return reply.code(500).send({
-            message: 'Ett fel inträffade när produkten skulle hämtas.'
+            message: 'Ett fel inträffade när produkten skulle hämtas'
         });
     }
 
@@ -118,7 +118,7 @@ export const createProduct = async (request, reply) => {
         // Om inte så skickas statuskod 400 med felmeddelande
         if (!article_number || !name || price === undefined || !description || !category_id) {
             return reply.code(400).send({
-                message: 'Alla obligatoriska produktuppgifter måste anges.'
+                message: 'Alla obligatoriska produktuppgifter måste anges'
             });
         }
 
@@ -126,7 +126,7 @@ export const createProduct = async (request, reply) => {
         // Kontrollerar att priset är ett giltigt nummer och inte ett negativ nummer
         if (isNaN(Number(price)) || Number(price) < 0) {
             return reply.code(400).send({
-                message: 'Priset måste vara ett giltigt nummer som är 0 eller högre.'
+                message: 'Priset måste vara ett giltigt nummer som är 0 eller högre'
             });
         }
 
@@ -213,7 +213,7 @@ export const updateProduct = async (request, reply) => {
         // Om den saknas skickas statuskod 404 och felmeddelande
         if (existingProduct.rows.length === 0) {
             return reply.code(404).send({
-                message: 'Produkten kunde inte hittas.'
+                message: 'Produkten kunde inte hittas'
             });
         }
 
@@ -227,7 +227,7 @@ export const updateProduct = async (request, reply) => {
         // Om inte så skickas statuskod 400 och felmeddelande
         if (!article_number || !name || price === undefined || !description || !category_id) {
             return reply.code(400).send({
-                message: 'Alla obligatoriska uppgifter måste anges.'
+                message: 'Alla obligatoriska uppgifter måste anges'
             });
         }
 
@@ -236,7 +236,7 @@ export const updateProduct = async (request, reply) => {
         // Kontrollerar att priset är ett giltigt nummer och inte ett negativ nummer
         if (isNaN(Number(price)) || Number(price) < 0) {
             return reply.code(400).send({
-                message: 'Priset måste vara ett giltigt nummer som är 0 eller högre.'
+                message: 'Priset måste vara ett giltigt nummer som är 0 eller högre'
             });
         }
 
@@ -291,7 +291,7 @@ export const updateProduct = async (request, reply) => {
 
         // Vid uppdatering skickas statuskod 200, bekräftelsemeddelande och info om den uppdaterade produkten
         return reply.code(200).send({
-            message: 'Produkten har uppdaterats.',
+            message: 'Produkten har uppdaterats',
             product: updatedProduct
         });
     } catch (error) {
@@ -300,7 +300,7 @@ export const updateProduct = async (request, reply) => {
 
         // Skickar statuskod 500 och felmeddelnde
         return reply.code(500).send({
-            message: 'Ett fel inträffade när produkten skulle uppdateras.'
+            message: 'Ett fel inträffade när produkten skulle uppdateras'
         });
     }
 };
@@ -341,7 +341,7 @@ export const deleteProduct = async (request, reply) => {
         // Om den saknas skickas statuskod 404 och felmeddelande
         if (existingProduct.rows.length === 0) {
             return reply.code(404).send({
-                message: 'Produkten kunde inte hittas.'
+                message: 'Produkten kunde inte hittas'
             });
         }
 
@@ -352,7 +352,7 @@ export const deleteProduct = async (request, reply) => {
         // Om den är inaktiv skickas statuskod 400 med meddelande
         if (!product.is_active) {
             return reply.code(400).send({
-                message: 'Produkten är redan inaktiv.'
+                message: 'Produkten är redan inaktiv'
             });
         }
 
@@ -376,7 +376,7 @@ export const deleteProduct = async (request, reply) => {
 
         // Skickar statuskod 500 och felmeddelande
         return reply.code(500).send({
-            message: 'Ett fel inträffade när produkten skulle tas bort.'
+            message: 'Ett fel inträffade när produkten skulle tas bort'
         });
     }
 

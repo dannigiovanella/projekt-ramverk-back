@@ -324,3 +324,125 @@ export const getInventoryByProductId = async (request, reply) => {
         });
     }
 };
+
+
+
+
+// HÄMTA ALL LAGERHISTORIK
+
+// Funktion som hämtar alla registrerade lagerändringar
+// export för att kunna användas i route
+export const getStockHistory = async (request, reply) => {
+
+    try {
+
+        // Hämtar lagerhistorik och kompletterande information från databasen
+        // JOIN kopplar ihop stock_movements med tabellerna products och users
+        // Detta för att kunna visa användar och produktinformation
+        // ORDER BY sorterar på nyast först
+        const result = await pool.query(
+            `SELECT
+                stock_movements.id,
+                stock_movements.product_id,
+                products.article_number,
+                products.name AS product_name,
+                stock_movements.user_id,
+                users.first_name,
+                users.last_name,
+                stock_movements.movement_type,
+                stock_movements.quantity,
+                stock_movements.created_at,
+                stock_movements.note
+             FROM stock_movements
+             JOIN products ON stock_movements.product_id = products.id
+             JOIN users ON stock_movements.user_id = users.id
+             ORDER BY stock_movements.created_at DESC`
+        );
+
+        // Skickar statuskod 200 med lagerhistoriken
+        // Använder stockHistory som namn på egenskapen i json-svaret
+        // result.rows innehåller alla lagerhändelser som hämtades från databasen
+        return reply.code(200).send({
+            stockHistory: result.rows
+        });
+
+    } catch (error) {
+
+        // Vid fel skrivs detta ut i konsol
+        request.log.error(error);
+
+        // Stauskod 500 med felmeddelande skickas
+        return reply.code(500).send({
+            message: 'Ett fel inträffade när lagerhistoriken skulle hämtas'
+        });
+    }
+};
+
+
+// HÄMTA LAGERHISTORIK FÖR SPECIFIK PRODUKT
+
+// Funktion som hämtar lagerändringar för specifik produkt
+// export för att kunna användas i route
+export const getStockHistoryByProductId = async (request, reply) => {
+
+    // Hämtar produktens id från url-parametern :productId
+    const { productId } = request.params;
+
+
+    // Number.isInteger(id) kontrollerar om värdet inte är ett heltal eller 0 
+    // Om det är det så skickas statuskod 400 med felmeddelande
+    if (!Number.isInteger(Number(productId)) || Number(productId) <= 0) {
+        return reply.code(400).send({
+            message: 'Ogiltigt produkt-id'
+        });
+    }
+
+    try {
+
+        // Hämtar lagerhistorik och annan information från databasen
+        // JOIN kopplar ihop stock_movements med tabellerna products och users
+        // Detta för att kunna visa användar och produktinformation
+        // WHERE filtrerar resultatet så att endast lagerändringar vald produkt hämtas
+        // Placeholder används som parameter ($1) med specificerat värde efter [Number(productId)] för att undiva SQL-injection
+        // ORDER BY sorterar på nyast först
+        // Skickar produktens id som en parameter till SQL-frågan.
+        // Number() omvandlar id från text till ett nummer
+        const result = await pool.query(
+            `SELECT
+                stock_movements.id,
+                stock_movements.product_id,
+                products.article_number,
+                products.name AS product_name,
+                stock_movements.user_id,
+                users.first_name,
+                users.last_name,
+                stock_movements.movement_type,
+                stock_movements.quantity,
+                stock_movements.created_at,
+                stock_movements.note
+             FROM stock_movements
+             JOIN products ON stock_movements.product_id = products.id
+             JOIN users ON stock_movements.user_id = users.id
+             WHERE stock_movements.product_id = $1
+             ORDER BY stock_movements.created_at DESC`,
+            [Number(productId)]
+        );
+
+        // Skickar statuskod 200 med lagerhistoriken
+        // Använder stockHistory som namn på egenskapen i json-svaret
+        // result.rows innehåller alla lagerhändelser som matchade produktens id
+        return reply.code(200).send({
+            stockHistory: result.rows
+        });
+
+    } catch (error) {
+
+        // Vid fel skrivs detta ut i konsol
+        request.log.error(error);
+
+        // Stauskod 500 med felmeddelande skickas
+        return reply.code(500).send({
+            message: 'Ett fel inträffade när lagerhistoriken skulle hämtas'
+        });
+    }
+};
