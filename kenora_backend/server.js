@@ -28,6 +28,9 @@ import productRoutes from './routes/productRoutes.js';
 // Hämtar routes för kategorihantering
 import categoryRoutes from './routes/categoryRoutes.js';
 
+// Hämtar routes för lagerhantering
+import inventoryRoutes from './routes/inventoryRoutes.js';
+
 
 
 // FASTIFY
@@ -73,6 +76,12 @@ fastify.register(productRoutes, {
 
 // Registrerar routes för kategorihantering i Fastify. /api/products läggs automatiskt framför
 fastify.register(categoryRoutes, { prefix: '/api/categories' });
+
+// Registrerar routes för lagerhantering. /api/inventory läggs automatiskt framför
+fastify.register(inventoryRoutes, { prefix: '/api/inventory' });
+
+
+
 
 // TESTAR ANSLUTNINGEN TILL DATABASEN
 

@@ -55,6 +55,6 @@ async function categoryRoutes(fastify) {
 
 }
 
-// Gör route funktionener tillgängliga för server
+// Gör routes tillgängliga för server
 export default categoryRoutes;
 
