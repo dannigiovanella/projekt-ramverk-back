@@ -263,3 +263,64 @@ export const getInventory = async (request, reply) => {
         });
     }
 };
+
+
+
+// HÄMTA LAGERSALDO FÖR EN SPECIFIK PRODUKT
+
+// Hämtar en produkts lagersaldo via dess id
+// export för att kunna användas i route
+export const getInventoryByProductId = async (request, reply) => {
+
+    // Hämtar produktens id från url-parameter
+    // request.params innehåller parametrar url
+    // Routen använder /:id så värdet nås med .id
+    const { productId } = request.params;
+
+    // Kontrollerar att produkt-id är positivt heltal.
+    // Number.isInteger säkerställer att värdet är ett heltal
+    // Number(productId) omvandlar textvärdet från url till ett nummer
+    // Om det inte är det skickas statuskod 400 och felmeddelande
+    if (!Number.isInteger(Number(productId)) || Number(productId) <= 0) {
+        return reply.code(400).send({
+            message: 'Ogiltigt produkt-ID'
+        });
+    }
+
+    try {
+
+        // Hämtar produktens id, artikelnummer, namn och aktuella lagersaldo
+        // WHERE id = $1 gör att endast produkten med det angivet id hämtas
+        // Placeholder används som parameter och värde specificeras efter för att undvika injection
+        const result = await pool.query(
+            `SELECT id AS product_id, article_number, name, stock_quantity
+             FROM products
+             WHERE id = $1`,
+            [Number(productId)]
+        );
+
+        // Kontrollerar om någon produkt hittades
+        // Om produkt inte finns skickas statukod 400 och felmeddelande
+        // rows.length === 0 betyder att sökningen inte gav någon träff
+        if (result.rows.length === 0) {
+            return reply.code(404).send({
+                message: 'Produkten kunde inte hittas'
+            });
+        }
+
+        // Hittas den skickas statuskod 200 med produktens lagerinformation
+        return reply.code(200).send({
+            inventory: result.rows[0]
+        });
+
+    } catch (error) {
+
+        // Vid fel skrivs detta ut i konsol
+        request.log.error(error);
+
+        // Stauskod 500 med felmeddelande skickas
+        return reply.code(500).send({
+            message: 'Ett fel inträffade när lagersaldot skulle hämtas'
+        });
+    }
+};

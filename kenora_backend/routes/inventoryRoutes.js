@@ -3,7 +3,7 @@
 // Innehåller routes som hanterar lagerändringar
 
 // Importerar controller-funktionener
-import { createStockMovement, getInventory } from '../controllers/inventoryController.js';
+import { createStockMovement, getInventory, getInventoryByProductId } from '../controllers/inventoryController.js';
 
 
 // Funktion som tar emot Fastify-instansen från server.js när route registreras
@@ -25,6 +25,14 @@ async function inventoryRoutes(fastify) {
     fastify.get('/', {
         onRequest: [fastify.verifyToken]
     }, getInventory);
+
+
+    // GET /api/inventory/:productId
+    // Använder funktion för att verifiera token när anrop kommer in
+    // Använder funktion från controller för att hämta lagersaldo för specifil produkt
+    fastify.get('/:productId', {
+        onRequest: [fastify.verifyToken]
+    }, getInventoryByProductId);
 
 }
 

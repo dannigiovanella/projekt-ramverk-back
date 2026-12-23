@@ -143,7 +143,7 @@ export const createProduct = async (request, reply) => {
         // rows.length === 0 betyder att sökningen inte gav någon träff
         if (categoryResult.rows.length === 0) {
             return reply.code(400).send({
-                message: 'Den angivna kategorin finns inte.'
+                message: 'Den angivna kategorin finns inte'
             });
         }
 
@@ -162,13 +162,13 @@ export const createProduct = async (request, reply) => {
 
         // Skickar tillbaka den skpaad produkt med statuskod 201, bekräftelse och information
         return reply.code(201).send({
-            message: 'Produkten har skapats.',
+            message: 'Produkten har skapats',
             product: newProduct
         });
 
     } catch (error) {
 
-        // Vid fel skrivs dett aut i konsol
+        // Vid fel skrivs detta ut i konsol
         request.log.error(error);
 
         // Stauskod 500 med felmeddelande skickas
