@@ -31,6 +31,9 @@ import categoryRoutes from './routes/categoryRoutes.js';
 // Hämtar routes för lagerhantering
 import inventoryRoutes from './routes/inventoryRoutes.js';
 
+// Hämtar route för dashboarden
+import dashboardRoutes from './routes/dashboardRoutes.js';
+
 
 
 // FASTIFY
@@ -79,6 +82,9 @@ fastify.register(categoryRoutes, { prefix: '/api/categories' });
 
 // Registrerar routes för lagerhantering. /api/inventory läggs automatiskt framför
 fastify.register(inventoryRoutes, { prefix: '/api/inventory' });
+
+// Registrerar dashboardens route. /api/dashboard läggs automatiskt framför
+fastify.register(dashboardRoutes, { prefix: '/api/dashboard' });
 
 
 

@@ -11,16 +11,65 @@ import pool from '../config/db.js';
 // export för att kunna användas i route
 export const getAllProducts = async (request, reply) => {
 
-    try {
-        // Hämtar alla produkter från databasen med sql-fråga
-        const result = await pool.query(
-            'SELECT * FROM products'
-        );
+    try{
+
+    // Hämtar eventuella sök och filtervärden från url's query-parametrar
+    const { search, category_id } = request.query;
+
+    // Hämtar endast aktiva produkter med sql-fråga
+    let productQuery = 'SELECT * FROM products WHERE is_active = TRUE';
+
+    // Array som kommer innehålla värden till SQL-frågans placeholders
+    const values = [];
+
+    // Kontrollerar om användaren har angett en sökterm via query-parametern "search"
+    if (search) {
+
+        // Lägger till söktermen i values-arrayen
+        // Procenttecknen gör att texten kan hittas vart det än förekommer i ett produktnamn eller artikelnummer
+        values.push(`%${search}%`);
+
+        // Lägger till ett sökvillkor till den befintliga SQL-frågan
+        // ILIKE används för att söka utan att skilja på stora och små bokstäver
+        // Sökningen görs på både produktnamn och artikelnummer
+        // OR innebär att det räcker att söktermen matchar en av kolumnerna
+        // values.length skapar en placeholder som kopplas till värdet i values-arrayen (för att skydda mot injection)
+        productQuery += ` AND (
+        name ILIKE $${values.length}
+        OR article_number ILIKE $${values.length}
+    )`;
+    }
+
+    // Kontrollerar om användaren har angett ett kategori-id i query-parametern "category_id"
+    if (category_id) {
+
+        // Kontrollerar att kategori-idär ett positivt heltal
+        // Number omvandlar värdet från en sträng till ett tal
+        // Number.isInteger kontrollerar att värdet är ett heltal
+        // Om värdet inte är heltal skickas statuskod 400 med ett felmeddelande
+        if (!Number.isInteger(Number(category_id)) || Number(category_id) <= 0) {
+            return reply.code(400).send({
+                message: 'Ogiltigt kategori-ID'
+            });
+        }
+
+        // Lägger till kategori-id i values-arrayen
+        values.push(Number(category_id));
+
+        // Lägger till ett kategorivillkor till sql-frågan.
+        // Bara produkter som tillhör den angiven kategori kommer att hämtas
+        productQuery += ` AND category_id = $${values.length}`;
+    }
+
+        // Kör sql-frågan mot databasen
+        // productQuery innehåller sql-frågan och values innehåller värdena som kopplas till frågans placeholders
+        const result = await pool.query(productQuery, values);
 
         // Skickar tillbaka produkterna med statuskod 200 och i json format 
         return reply.code(200).send({
             products: result.rows
         });
+
 
     } catch (error) {
         // Om fel så loggas felet och skrivs ut i konsol
